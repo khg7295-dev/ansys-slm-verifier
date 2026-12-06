@@ -6,7 +6,7 @@
 [![CAD: build123d](https://img.shields.io/badge/CAD-build123d%200.13-0d9488.svg)](https://github.com/gumyr/build123d)
 [![Solver: ANSYS MAPDL](https://img.shields.io/badge/Solver-ANSYS%202026%20R1%20MAPDL-ffb703.svg)](https://mapdl.docs.pyansys.com/)
 
-> **Author & Copyright:** **Hyunki Kim (김현기)**, Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University  
+> **Author & Copyright:** **Hyeongi Kim (김현기)**, Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University  
 > **First Public Release:** `2026-12-06` · **Software Copyright Registered Project** · **License:** MIT License (with Mandatory Academic Attribution)
 
 > [!IMPORTANT]
@@ -15,7 +15,7 @@
 > ```bibtex
 > @misc{kim2026silentfailure,
 >   title={Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling for Local 3B CAE/FEA Agents},
->   author={Kim, Hyunki},
+>   author={Kim, Hyeongi},
 >   affiliation={Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University},
 >   year={2026},
 >   month={December},
@@ -69,7 +69,7 @@ python plot_paper_figures.py
 ```bibtex
 @misc{kim2026silentfailure,
   title={Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling for Local 3B CAE/FEA Agents},
-  author={Kim, Hyunki},
+  author={Kim, Hyeongi},
   affiliation={Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University},
   year={2026},
   month={December},

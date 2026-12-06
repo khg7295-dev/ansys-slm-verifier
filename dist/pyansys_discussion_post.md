@@ -4,7 +4,7 @@ Hi PyAnsys community! 👋
 
 I am sharing an open-source benchmark suite and verification architecture built around **ANSYS Mechanical APDL (2026 R1)** + **`build123d` (OCCT)** + **local CPU-only 3B Ollama (`qwen2.5-coder:3b`)**:  
 🔗 **Repository:** https://github.com/khg7295-dev/ansys-slm-verifier  
-👤 **Author:** Hyunki Kim, Dept. of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University (Released: 2026-12-06)
+👤 **Author:** Hyeongi Kim, Dept. of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University (Released: 2026-12-06)
 
 ---
 

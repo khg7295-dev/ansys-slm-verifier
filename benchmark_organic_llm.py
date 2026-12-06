@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Hyunki Kim (김현기), Department of Mechanical Engineering
+# Copyright (c) 2026 Hyeongi Kim (김현기), Department of Mechanical Engineering
 # (Smart Manufacturing Convergence), Changwon National University.
 # First Public Release: 2026-12-06 | Software Copyright Registered Project.
 # Licensed under the MIT License with Mandatory Academic Attribution (see CITATION.cff).
