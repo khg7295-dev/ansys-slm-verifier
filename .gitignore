@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.rst
+*.err
+*.log
+*.db
+*.dbb
+*.esav
+*.full
+*.mntr
+*.stat
+*.lock
+temp_ansys/
+runs/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,301 @@
+{
+  "benchmark_name": "Silent Failure & Invariant-Driven Verification Suite (CAE/FEA)",
+  "version": "1.0.0",
+  "error_tolerance_pct": 5.0,
+  "tasks": [
+    {
+      "id": "T01",
+      "name": "crank_arm_combined",
+      "title": "Crank Arm Combined Bending & Torsion (Real ANSYS Artifact)",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "crank_arm",
+        "shaft_d_mm": 20.0,
+        "shaft_x_range_mm": [0.0, 130.0],
+        "arm_x_range_mm": [122.0, 128.0],
+        "arm_z_center_dist_mm": 100.0,
+        "arm_end_r_mm": 15.0,
+        "pin_d_mm": 10.0,
+        "pin_x_range_mm": [125.0, 165.0],
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 165.0, "y": 30.0, "z": 130.0 },
+        "bbox_tol_mm": 1.0
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "force",
+        "load_N": 1300.0,
+        "load_dir": "-Y",
+        "load_point_mm": [160.0, 5.0, -100.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.5,
+        "curvature_refinement": true
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "F_N": 1300.0, "d_mm": 20.0, "x_load_mm": 160.0, "z_arm_mm": 100.0 },
+      "real_artifact_dir": null
+    },
+    {
+      "id": "T02",
+      "name": "cantilever_beam",
+      "title": "Rectangular Cantilever Beam Tip Bending",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "cantilever_beam",
+        "L_mm": 200.0,
+        "b_mm": 20.0,
+        "h_mm": 30.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 200.0, "y": 30.0, "z": 20.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "force",
+        "load_N": 2000.0,
+        "load_dir": "-Y",
+        "load_point_mm": [200.0, 15.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.5,
+        "curvature_refinement": false
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "F_N": 2000.0, "L_mm": 200.0, "b_mm": 20.0, "h_mm": 30.0, "E_MPa": 200000.0 }
+    },
+    {
+      "id": "T03",
+      "name": "torsion_shaft",
+      "title": "Circular Solid Shaft Pure Torsion",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "torsion_shaft",
+        "L_mm": 300.0,
+        "d_mm": 24.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 300.0, "y": 24.0, "z": 24.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "torque",
+        "torque_Nmm": 250000.0,
+        "load_point_mm": [300.0, 0.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.0,
+        "curvature_refinement": true
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "T_Nmm": 250000.0, "L_mm": 300.0, "d_mm": 24.0, "E_MPa": 200000.0, "nu": 0.3 }
+    },
+    {
+      "id": "T04",
+      "name": "stepped_3section_beam",
+      "title": "3-Section Stepped Cantilever Beam",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "stepped_3section_beam",
+        "sections": [
+          { "L_mm": 80.0, "b_mm": 30.0, "h_mm": 40.0 },
+          { "L_mm": 80.0, "b_mm": 24.0, "h_mm": 32.0 },
+          { "L_mm": 80.0, "b_mm": 18.0, "h_mm": 24.0 }
+        ],
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 240.0, "y": 40.0, "z": 30.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "force",
+        "load_N": 1500.0,
+        "load_dir": "-Y",
+        "load_point_mm": [240.0, 0.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.5,
+        "curvature_refinement": false
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": {
+        "F_N": 1500.0,
+        "E_MPa": 200000.0,
+        "sections": [
+          { "L_mm": 80.0, "b_mm": 30.0, "h_mm": 40.0 },
+          { "L_mm": 80.0, "b_mm": 24.0, "h_mm": 32.0 },
+          { "L_mm": 80.0, "b_mm": 18.0, "h_mm": 24.0 }
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "name": "pressure_vessel_hoop",
+      "title": "Thin-Walled Cylindrical Pressure Vessel (Hoop & Axial)",
+      "units": "mm-N-MPa",
+      "material": { "name": "Composite/Alloy Liner", "E_MPa": 70000.0, "nu": 0.33, "yield_MPa": 270.0 },
+      "geometry": {
+        "type": "pressure_vessel_hoop",
+        "r_inner_mm": 100.0,
+        "thickness_mm": 5.0,
+        "L_mm": 400.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 400.0, "y": 210.0, "z": 210.0 },
+        "bbox_tol_mm": 1.0
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "internal_pressure",
+        "pressure_MPa": 4.0,
+        "load_point_mm": [200.0, 100.0, 0.0],
+        "load_x_tol_mm": 1.0,
+        "mesh_element_size_mm": 4.0,
+        "curvature_refinement": true
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "P_MPa": 4.0, "r_i_mm": 100.0, "t_mm": 5.0, "E_MPa": 70000.0, "nu": 0.33 }
+    },
+    {
+      "id": "T06",
+      "name": "simply_supported_beam",
+      "title": "Simply Supported Beam with Mid-Span Point Load",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "simply_supported_beam",
+        "L_mm": 400.0,
+        "b_mm": 20.0,
+        "h_mm": 40.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 400.0, "y": 40.0, "z": 20.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "roller_x_mm": 400.0,
+        "load_type": "force",
+        "load_N": 6000.0,
+        "load_dir": "-Y",
+        "load_point_mm": [200.0, 20.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 3.0,
+        "curvature_refinement": false
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "F_N": 6000.0, "L_mm": 400.0, "b_mm": 20.0, "h_mm": 40.0, "E_MPa": 200000.0 }
+    },
+    {
+      "id": "T07",
+      "name": "stepped_axial_bar",
+      "title": "2-Section Stepped Axial Tensile Bar",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "stepped_axial_bar",
+        "L1_mm": 100.0,
+        "d1_mm": 20.0,
+        "L2_mm": 100.0,
+        "d2_mm": 12.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 200.0, "y": 20.0, "z": 20.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "axial_force",
+        "load_N": 15000.0,
+        "load_dir": "+X",
+        "load_point_mm": [200.0, 0.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.0,
+        "curvature_refinement": true
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "F_N": 15000.0, "L1_mm": 100.0, "d1_mm": 20.0, "L2_mm": 100.0, "d2_mm": 12.0, "E_MPa": 200000.0 }
+    },
+    {
+      "id": "T08",
+      "name": "thermal_constrained_bar",
+      "title": "Thermally Constrained Fixed-Fixed Steel Bar",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0, "alpha_per_C": 1.2e-5 },
+      "geometry": {
+        "type": "thermal_constrained_bar",
+        "L_mm": 150.0,
+        "b_mm": 20.0,
+        "h_mm": 20.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 150.0, "y": 20.0, "z": 20.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "fixed_x2_mm": 150.0,
+        "load_type": "thermal",
+        "delta_T_C": 80.0,
+        "load_point_mm": [75.0, 0.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.5,
+        "curvature_refinement": false
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "E_MPa": 200000.0, "alpha_per_C": 1.2e-5, "delta_T_C": 80.0, "b_mm": 20.0, "h_mm": 20.0 }
+    },
+    {
+      "id": "T09",
+      "name": "plate_circular_hole",
+      "title": "Uniaxial Plate with Central Circular Hole (Kirsch/Peterson SCF)",
+      "units": "mm-N-MPa",
+      "material": { "name": "Structural Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 250.0 },
+      "geometry": {
+        "type": "plate_circular_hole",
+        "L_mm": 200.0,
+        "W_mm": 100.0,
+        "t_mm": 5.0,
+        "hole_d_mm": 10.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 200.0, "y": 100.0, "z": 5.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "axial_force",
+        "load_N": 25000.0,
+        "load_dir": "+X",
+        "load_point_mm": [200.0, 0.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 2.0,
+        "curvature_refinement": true
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "F_N": 25000.0, "W_mm": 100.0, "t_mm": 5.0, "hole_d_mm": 10.0, "E_MPa": 200000.0, "L_mm": 200.0 }
+    },
+    {
+      "id": "T10",
+      "name": "thick_walled_lame",
+      "title": "Thick-Walled Pressure Cylinder (Lame Exact Solution)",
+      "units": "mm-N-MPa",
+      "material": { "name": "Alloy Steel", "E_MPa": 200000.0, "nu": 0.3, "yield_MPa": 350.0 },
+      "geometry": {
+        "type": "thick_walled_lame",
+        "r_inner_mm": 40.0,
+        "r_outer_mm": 80.0,
+        "L_mm": 120.0,
+        "expected_bodies": 1,
+        "expected_bbox_mm": { "x": 120.0, "y": 160.0, "z": 160.0 },
+        "bbox_tol_mm": 0.5
+      },
+      "boundary_conditions": {
+        "fixed_x_mm": 0.0,
+        "load_type": "internal_pressure",
+        "pressure_MPa": 60.0,
+        "load_point_mm": [60.0, 40.0, 0.0],
+        "load_x_tol_mm": 0.5,
+        "mesh_element_size_mm": 3.0,
+        "curvature_refinement": true
+      },
+      "required_artifacts": [".step", ".rst", ".png"],
+      "oracle_params": { "P_i_MPa": 60.0, "r_i_mm": 40.0, "r_o_mm": 80.0, "E_MPa": 200000.0, "nu": 0.3 }
+    }
+  ]
+}

@@ -1,0 +1,994 @@
+{
+  "summary": {
+    "model": "qwen2.5-coder:3b",
+    "solver": "C:\\Program Files\\ANSYS Inc\\ANSYS Student\\v261\\ansys\\bin\\winx64\\ANSYS261.exe",
+    "tasks_count": 10,
+    "baseline_pass1_count": 0,
+    "baseline_false_positives": 0,
+    "organic_silent_failure_rate_among_baseline_pass_pct": 0.0,
+    "organic_silent_failure_rate_overall_pct": 0.0,
+    "gate_pass1_true_physical_pass_count": 0,
+    "gate_pass1_true_physical_pass_pct": 0.0,
+    "gate_pass1_tier_fail_counts": {
+      "T1": 10,
+      "T2": 10,
+      "T3": 10,
+      "T4": 10
+    },
+    "closed_loop_pass3_true_physical_pass_count": 0,
+    "closed_loop_pass3_true_physical_pass_pct": 0.0,
+    "mean_convergence_turns": null
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "name": "crank_arm_combined",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 301.1393,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T01_try1\\build_cad.py\", line 2, in <module>\n    from build)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 103.82,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 301.1393,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T01_try2\\build_cad.py\", line 2, in <module>\n    from build)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 119.04,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 301.1393,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T01_try3\\build_cad.py\", line 2, in <module>\n    from build)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 113.82,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T02",
+      "name": "cantilever_beam",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 133.3333,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T02_try1\\build_cad.py\", line 7, in <module>\n    b123.expor)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 118.88,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 133.3333,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T02_try2\\build_cad.py\", line 10, in <module>\n    b123.expo)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 132.05,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 133.3333,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T02_try3\\build_cad.py\", line 10, in <module>\n    b123.expo)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 110.52,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T03",
+      "name": "torsion_shaft",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 159.528,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: .BRepPrimAPI.BRepPrimAPI_MakeCylinder(R: float, H: float, Angle: float)\n    3. OCP.OCP.BRepPrimAPI.BRepPrimAPI_MakeCylin)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 99.42,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 159.528,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: .BRepPrimAPI.BRepPrimAPI_MakeCylinder(R: float, H: float, Angle: float)\n    3. OCP.OCP.BRepPrimAPI.BRepPrimAPI_MakeCylin)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 115.51,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 159.528,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: .BRepPrimAPI.BRepPrimAPI_MakeCylinder(R: float, H: float, Angle: float)\n    3. OCP.OCP.BRepPrimAPI.BRepPrimAPI_MakeCylin)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 115.12,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T04",
+      "name": "stepped_3section_beam",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 69.4444,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T04_try1\\build_cad.py\", line 8, in <module>\n    part.add(s)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 99.75,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 69.4444,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T04_try2\\build_cad.py\", line 9, in <module>\n    part.add(s)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 108.37,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 69.4444,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T04_try3\\build_cad.py\", line 9, in <module>\n    part.add(s)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 139.42,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T05",
+      "name": "pressure_vessel_hoop",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 69.282,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T05_try1\\build_cad.py\", line 13, in <module>\n    part = b1)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 133.45,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 69.282,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T05_try2\\build_cad.py\", line 13, in <module>\n    part = b1)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 149.85,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 69.282,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T05_try3\\build_cad.py\", line 13, in <module>\n    part = b1)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 135.52,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T06",
+      "name": "simply_supported_beam",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 112.5,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T06_try1\\build_cad.py\", line 4, in <module>\n    part = b12)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 77.62,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 112.5,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T06_try2\\build_cad.py\", line 4, in <module>\n    part = b12)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 95.72,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 112.5,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T06_try3\\build_cad.py\", line 4, in <module>\n    part = b12)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 93.39,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T07",
+      "name": "stepped_axial_bar",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 132.6291,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T07_try1\\build_cad.py\", line 4, in <module>\n    b123.part.)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 84.89,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 132.6291,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T07_try2\\build_cad.py\", line 4, in <module>\n    b123.part.)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 97.01,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 132.6291,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T07_try3\\build_cad.py\", line 4, in <module>\n    b123.part.)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 118.28,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T08",
+      "name": "thermal_constrained_bar",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 192.0,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: s\\expA_T08_try1\\build_cad.py\", line 7, in <module>\n    b123.Box(b123.Vector(150, 20, 20))\n  File \"C:\\Users\\khg72\\AppData)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 103.87,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 192.0,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: s\\expA_T08_try2\\build_cad.py\", line 7, in <module>\n    b123.Box(b123.Vector(150, 20, 20))\n  File \"C:\\Users\\khg72\\AppData)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 121.31,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 192.0,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: s\\expA_T08_try3\\build_cad.py\", line 7, in <module>\n    b123.Box(b123.Vector(150, 20, 20))\n  File \"C:\\Users\\khg72\\AppData)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 122.25,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T09",
+      "name": "plate_circular_hole",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 151.2261,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: er_coord in zip(\n                                                         ^^^^\n  File \"C:\\Users\\khg72\\AppData\\Local\\Prog)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 106.93,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 151.2261,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: er_coord in zip(\n                                                         ^^^^\n  File \"C:\\Users\\khg72\\AppData\\Local\\Prog)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 122.87,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 151.2261,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: er_coord in zip(\n                                                         ^^^^\n  File \"C:\\Users\\khg72\\AppData\\Local\\Prog)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 121.53,
+          "eval_count": 700
+        }
+      ]
+    },
+    {
+      "task_id": "T10",
+      "name": "thick_walled_lame",
+      "pass1_baseline": false,
+      "pass1_proposed": false,
+      "pass3_proposed": false,
+      "converged_turn": null,
+      "attempts": [
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 140.0,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T10_try1\\build_cad.py\", line 2, in <module>\n    from build)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 1,
+          "ms_per_tok": 109.2,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 140.0,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T10_try2\\build_cad.py\", line 2, in <module>\n    from build)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 2,
+          "ms_per_tok": 131.4,
+          "eval_count": 700
+        },
+        {
+          "cad_ec": 1,
+          "mapdl_ec": -1,
+          "baseline_pass": false,
+          "proposed_pass": false,
+          "tiers": {
+            "T1": false,
+            "T2": false,
+            "T3": false,
+            "T4": false
+          },
+          "solids_count": null,
+          "bbox_mm": null,
+          "ascii_compliant": true,
+          "fea_stress_MPa": null,
+          "oracle_stress_MPa": 140.0,
+          "stress_err_pct": null,
+          "diagnostics": [
+            "T1 FAIL: model.step missing or empty (cad_ec=1: Traceback (most recent call last):\n  File \"C:\\temp_ansys\\expA_T10_try3\\build_cad.py\", line 2, in <module>\n    from build)",
+            "T1 FAIL: job.rst missing/uncommitted (mapdl_ec=-1)",
+            "T2 FAIL: No .step for OCCT topology check",
+            "T2 FAIL: MAPDL solver errors: No APDL code block generated",
+            "T3 FAIL: No BBox available",
+            "T4 FAIL: FEA von-Mises stress (SEQV) not parsed from output.out"
+          ],
+          "turn": 3,
+          "ms_per_tok": 118.46,
+          "eval_count": 700
+        }
+      ]
+    }
+  ]
+}
