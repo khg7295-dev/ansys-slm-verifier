@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-Autonomous LLM agents for Computer-Aided Engineering (CAE) and Finite Element Analysis (FEA) are predominantly evaluated using \emph{proxy metrics}---process exit code~0, log keyword matching (\texttt{SUCCESS}), or syntactic script validity. Through forensic inspection of real ANSYS Workbench artifacts and 110 live empirical runs on a CPU-only local 3B quantized model (\texttt{qwen2.5-coder:3b}) coupled with \texttt{build123d} (OCCT) and headless ANSYS~2026~R1 MAPDL, we expose two structural bottlenecks in agentic CAE architectures: (1)~\textbf{Silent False-Success}, where syntactically valid scripts violate physical invariants (unmerged multi-body CAD, unit mismatches, uncommitted \texttt{.rst} files), and (2)~\textbf{Guardrail Collapse via Silent Context Eviction}, where bloating system prompts from 0\,KB to 200\,KB triggers a hard clipping ceiling at \texttt{ptok = 4,098} tokens (50.0\% of an 8,192-token window) in Ollama, silently evicting core engineering rules while inflating decode latency by +63.4\% (105.3 to 172.0\,ms/tok). To overcome both bottlenecks without cloud APIs or GPU fine-tuning, we propose an architecture combining \textbf{Deterministic CAD/MAPDL Skeletons}, an \textbf{English Ultra-Compact JSON Slot-Filling Schema} (430\,B, 4.05\% context occupancy), and a \textbf{4-Tier Physical Invariant Verification Gate} anchored to closed-form solid mechanics oracles ($|\epsilon| \le 5\%$). On a 10-task standard solid mechanics benchmark, our architecture elevates the local 3B model's True Physical Pass Rate from \textbf{0.0\% to 80.0\%}, cuts decode latency to \textbf{95.34\,ms/tok} (-28.6\% vs.\ 4.6\,KB Korean harness), and reduces the Organic Silent Failure Rate from \textbf{20.0\% to 0.0\%}.
+Autonomous LLM agents for Computer-Aided Engineering (CAE) and Finite Element Analysis (FEA) are predominantly evaluated using \emph{proxy metrics}: process exit code~0, log keyword matching (\texttt{SUCCESS}), or syntactic script validity. Through forensic inspection of real ANSYS Workbench artifacts and 110 live empirical runs on a CPU-only local 3B quantized model (\texttt{qwen2.5-coder:3b}) coupled with \texttt{build123d} (OCCT) and headless ANSYS~2026~R1 MAPDL, we expose two structural bottlenecks in agentic CAE architectures: (1)~\textbf{Silent False-Success}, where syntactically valid scripts violate physical invariants (unmerged multi-body CAD, unit mismatches, uncommitted \texttt{file.rst} files), and (2)~\textbf{Guardrail Collapse via Silent Context Eviction}, where bloating system prompts from 0\,KB to 200\,KB triggers a hard clipping ceiling at $p_{\text{tok}} = 4,098$ tokens (50.0\% of an 8,192-token window) in Ollama, silently evicting core engineering rules while inflating decode latency by +63.4\% (105.3 to 172.0\,ms/tok). To overcome both bottlenecks without cloud APIs or GPU fine-tuning, we propose an architecture combining \textbf{Deterministic CAD/MAPDL Skeletons}, an \textbf{English Ultra-Compact JSON Slot-Filling Schema} (430\,B, 4.05\% context occupancy), and a \textbf{4-Tier Physical Invariant Verification Gate} anchored to closed-form solid mechanics oracles ($|\epsilon| \le 5\%$). On a 10-task standard solid mechanics benchmark, our architecture elevates the local 3B model's True Physical Pass Rate from \textbf{0.0\% to 80.0\%}, cuts decode latency to \textbf{95.34\,ms/tok} (-28.6\% vs.\ 4.6\,KB Korean harness), and reduces the Organic Silent Failure Rate from \textbf{20.0\% to 0.0\%}.
 \end{abstract}
 
 \section{Introduction}
@@ -32,9 +32,9 @@ Recent audits highlight that ``done is not correct'' in agentic CAD and tool-use
 In this work, we make four empirical and architectural contributions:
 \begin{enumerate}[leftmargin=*]
   \item \textbf{10-Task Analytical-Oracle CAE Benchmark:} We release a reproducible 10-task solid mechanics suite (\texttt{T01}--\texttt{T10}) with exact closed-form stress and deformation oracles ($\sigma=My/I$, $\tau=Tr/J$, Castigliano stepped beams, thin/thick Lam\'e cylinders, thermal stress, and Peterson/Kirsch stress concentration).
-  \item \textbf{4-Tier Physical Invariant Gate:} We replace exit-code proxy checks with a deterministic four-tier gate spanning artifact integrity, OCCT B-Rep topology (\texttt{Bodies == 1}), bounding-box/boundary-condition alignment, and analytical-FEA cross-validation ($|\epsilon| \le 5\%$).
-  \item \textbf{Empirical Guardrail Collapse Curve (Experiment~B):} Across 50 live local runs (0\,KB to 200\,KB system harnesses), we uncover a two-stage phase transition: Korean tokenization bloat degrades compliance at 26.5\% occupancy (4.6\,KB), followed by \emph{Silent Guardrail Eviction} at Ollama's hard \texttt{ptok = 4,098} token ceiling ($\ge 25$\,KB), collapsing single-solid generation to 0\% and spiking latency by +63.4\%.
-  \item \textbf{Skeleton + Ultra-Compact EN JSON Slot-Filling (Experiment~C):} By decoupling deterministic CAD/MAPDL API skeletons from parameter extraction via a 430\,B English JSON schema (4.05\% context), we lift a CPU-only \texttt{qwen2.5-coder:3b} model from 0\% (Exp~A) to \textbf{80.0\% True Physical Pass} while catching 100\% of organic silent failures (20\% $\to$ 0\% FPR).
+  \item \textbf{4-Tier Physical Invariant Gate:} We replace exit-code proxy checks with a deterministic four-tier gate spanning artifact integrity, OCCT B-Rep topology ($\texttt{Bodies} == 1$), bounding-box/boundary-condition alignment, and analytical-FEA cross-validation ($|\epsilon| \le 5\%$).
+  \item \textbf{Empirical Guardrail Collapse Curve (Experiment~B):} Across 50 live local runs (0\,KB to 200\,KB system harnesses), we uncover a two-stage phase transition: Korean tokenization bloat degrades compliance at 26.5\% occupancy (4.6\,KB), followed by \emph{Silent Guardrail Eviction} at Ollama's hard $p_{\text{tok}} = 4,098$ token ceiling ($\ge 25$\,KB), collapsing single-solid generation to 0\% and spiking latency by +63.4\%.
+  \item \textbf{Skeleton + Ultra-Compact EN JSON Slot-Filling (Experiment~C):} By decoupling deterministic CAD/MAPDL API skeletons from parameter extraction via a 430\,B English JSON schema (4.05\% context), we lift a CPU-only \texttt{qwen2.5-coder:3b} model from 0\% (Exp~A) to \textbf{80.0\% True Physical Pass} while catching 100\% of organic silent failures (20.0\% $\rightarrow$ 0.0\% FPR).
 \end{enumerate}
 
 \section{Related Work}
@@ -65,19 +65,21 @@ Given a solver execution directory in ASCII-isolated \texttt{C:\textbackslash te
 To prevent 3B API hallucination and context eviction, we separate \emph{deterministic execution} (verified Python \texttt{build123d} and ANSYS MAPDL \texttt{.inp} templates) from \emph{semantic parameter extraction}. The LLM receives a 430\,B English system prompt enforcing \texttt{mm-N-MPa} unit conversions ($1\,\text{GPa}=1000\,\text{MPa}$, $1\,\text{kN}=1000\,\text{N}$, $1\,\text{N}\cdot\text{m}=1000\,\text{N}\cdot\text{mm}$) and outputs only a raw JSON slot object. On failure, a stateless \texttt{Pass@3} repair loop injects only the prior JSON plus a single-line quantitative diagnostic from the lowest failing tier.
 
 \section{Experiments and Results}
-All experiments ran locally on an Intel Core i7-1165G7 (16\,GB RAM, no discrete GPU) running Ollama \texttt{qwen2.5-coder:3b} (\texttt{Q4\_K\_M}, \texttt{num\_ctx=8192}), \texttt{build123d 0.13.0}, and headless ANSYS~2026~R1 (\texttt{ANSYS261.exe -b}).
+All experiments ran locally on an Intel Core i7-1165G7 (16\,GB RAM, no discrete GPU) running Ollama \texttt{qwen2.5-coder:3b} (\texttt{Q4\_K\_M}, $\texttt{num\_ctx} = 8192$), \texttt{build123d 0.13.0}, and headless ANSYS~2026~R1 (\texttt{ANSYS261.exe -b}).
 
 \subsection{Experiment A \& C: Free-Form vs.\ Slot-Filling Breakthrough}
 Table~\ref{tab:main} summarizes 110 total empirical runs across Experiments~A, B, and~C. In Experiment~A (30 free-form runs), \texttt{qwen2.5-coder:3b} complied with ASCII paths 100\% of the time (30/30) yet failed at the API capacity floor (\texttt{CAD\_EC0 = 0/30}, \texttt{MAPDL\_EC0 = 0/30}), confirming that closed-loop feedback alone cannot rescue free-form code generation on a 3B model. In contrast, Experiment~C (430\,B English JSON slot-filling, average 332 prompt tokens, 4.05\% context occupancy) achieved \textbf{100\% single-solid CAD}, \textbf{100\% MAPDL convergence}, and \textbf{80.0\% True Physical Pass (8/10)} in 1 turn, cutting decode latency to \textbf{95.34\,ms/tok}. Crucially, the Baseline proxy misclassified 2/10 runs (\texttt{T03}, \texttt{T09}) as \texttt{PASS} (\textbf{20.0\% Organic Silent Failure Rate}), whereas the 4-Tier Gate blocked both (\textbf{0.0\% FPR}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Quantitative comparison across Experiments A, B, and C on local \texttt{qwen2.5-coder:3b} + ANSYS~2026~R1 MAPDL.}
 \label{tab:main}
 \small
+\setlength{\tabcolsep}{7pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Architecture / Experiment} & \textbf{Prompt (\texttt{ptok})} & \textbf{Bodies==1} & \textbf{MAPDL \texttt{.rst}} & \textbf{True Pass ($\le 5\%$)} & \textbf{Organic SFR / Lat.} \\
+\textbf{Architecture / Experiment} & \textbf{Prompt (tok)} & \textbf{Bodies==1} & \textbf{MAPDL .rst} & \textbf{True Pass} & \textbf{Organic SF / Lat.} \\
 \midrule
 Exp A: Free-Form 3B (Pass@3) & Multi-turn & 0\% & 0\% & 0/10 (0\%) & 0\% / 115.0\,ms \\
 Exp B: 4.6\,KB Korean Harness & 2,173 (26.5\%) & 10\% & 0\% & 0/10 (0\%) & 0\% / 133.6\,ms \\
@@ -86,20 +88,21 @@ Exp B: 25--200\,KB Bloat & 4,098 (50\% clip) & 0\% & 0\% & 0/10 (0\%) & 0\% / 15
 Exp C: Baseline Proxy (Pass@1) & 332 (4.05\%) & 100\% & 100\% & 8/10 (80\%) & \textbf{20.0\% FP} / 95.3\,ms \\
 \textbf{Exp C: 4-Tier Gate (Ours)} & \textbf{332 (4.05\%)} & \textbf{100\%} & \textbf{100\%} & \textbf{8/10 (80\%)} & \textbf{0.0\% FP} / \textbf{95.3\,ms} \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular}%
+}
+\end{table*}
 
 \subsection{Experiment B: Guardrail Collapse Curve and Phase Transition}
 Figure~\ref{fig:collapse} plots Experiment~B (50 runs across 0, 4.6, 25, 80, and 200\,KB real Bijang harnesses). Two distinct phase transitions emerge:
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{Tokenization Tax at 26.5\% Occupancy (4.6\,KB):} Korean UTF-8 rules expand 4.6\,KB into $\sim$1,634 tokens (\texttt{ptok = 2,173}), dropping valid response rate from 100\% to 60\% and raising latency by +26.9\% (105.3 $\to$ 133.6\,ms/tok). Yet 4.6\,KB is the \emph{only} free-form level achieving $>0\%$ single-solid OCCT generation (10\%, \texttt{T06}).
-  \item \textbf{Silent Guardrail Eviction at 50.0\% Clipping ($\ge 25$\,KB):} At 25\,KB, 80\,KB, and 200\,KB, Ollama hard-clips \texttt{ptok} to exactly \textbf{4,098 tokens}, silently evicting the leading engineering guardrails while latency spikes +63.4\% (172.01\,ms/tok) and single-solid success collapses to \textbf{0.0\%}. The apparent rebound of ASCII compliance at 200\,KB (100\%) is an artifact of total guardrail eviction, leaving only the trailing user prompt.
+  \item \textbf{Tokenization Tax at 26.5\% Occupancy (4.6\,KB):} Korean UTF-8 rules expand 4.6\,KB into $\sim$1,634 tokens ($p_{\text{tok}} = 2,173$), dropping valid response rate from 100\% to 60\% and raising latency by +26.9\% (105.3 $\rightarrow$ 133.6\,ms/tok). Yet 4.6\,KB is the \emph{only} free-form level achieving $>0\%$ single-solid OCCT generation (10\%, \texttt{T06}).
+  \item \textbf{Silent Guardrail Eviction at 50.0\% Clipping ($\ge 25$\,KB):} At 25\,KB, 80\,KB, and 200\,KB, Ollama hard-clips $p_{\text{tok}}$ to exactly \textbf{4,098 tokens}, silently evicting the leading engineering guardrails while latency spikes +63.4\% (172.01\,ms/tok) and single-solid success collapses to \textbf{0.0\%}. The apparent rebound of ASCII compliance at 200\,KB (100\%) is an artifact of total guardrail eviction, leaving only the trailing user prompt.
 \end{enumerate}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\linewidth]{../results/fig1_collapse_curve.png}
-\caption{Guardrail Collapse Curve (Experiment~B): context clipping at \texttt{ptok=4,098} (50\% of 8,192) silently evicts system guardrails while inflating decode latency by up to +63.4\%.}
+\caption{Guardrail Collapse Curve (Experiment~B): context clipping at $p_{\text{tok}} = 4,098$ (50\% of 8,192) silently evicts system guardrails while inflating decode latency by up to +63.4\%.}
 \label{fig:collapse}
 \end{figure}
 
