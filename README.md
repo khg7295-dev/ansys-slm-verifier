@@ -1,6 +1,6 @@
 # Beyond Exit Code 0: Silent-Failure Benchmark & 4-Tier Physical Invariant Gate for Local 3B CAE/FEA Agents
 
-[![CI](https://github.com/khg7295-dev/benchmark-silent-failure/actions/workflows/ci.yml/badge.svg)](https://github.com/khg7295-dev/benchmark-silent-failure/actions/workflows/ci.yml)
+[![CI](https://github.com/khg7295-dev/ansys-slm-verifier/actions/workflows/ci.yml/badge.svg)](https://github.com/khg7295-dev/ansys-slm-verifier/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB.svg)](requirements.txt)
 [![CAD: build123d](https://img.shields.io/badge/CAD-build123d%200.13-0d9488.svg)](https://github.com/gumyr/build123d)
@@ -19,7 +19,7 @@
 >   affiliation={Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University},
 >   year={2026},
 >   month={December},
->   howpublished={\url{https://github.com/khg7295-dev/benchmark-silent-failure}}
+>   howpublished={\url{https://github.com/khg7295-dev/ansys-slm-verifier}}
 > }
 > ```
 
@@ -73,6 +73,6 @@ python plot_paper_figures.py
   affiliation={Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University},
   year={2026},
   month={December},
-  howpublished={\url{https://github.com/khg7295-dev/benchmark-silent-failure}}
+  howpublished={\url{https://github.com/khg7295-dev/ansys-slm-verifier}}
 }
 ```
