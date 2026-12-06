@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "MANDATORY ATTRIBUTION: Any academic research, technical report, or commercial benchmark utilizing this code, dataset, or 4-Tier Physical Invariant Verification architecture MUST cite this work as below."
+title: "Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling for Local 3B CAE/FEA Agents"
+type: software
+authors:
+  - family-names: "Kim"
+    given-names: "Hyunki"
+    name-suffix: "(김현기)"
+    affiliation: "Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University"
+version: 1.0.0
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/khg7295-dev/benchmark-silent-failure"
+keywords:
+  - finite-element-analysis
+  - ansys-mapdl
+  - build123d
+  - silent-failure
+  - small-language-models
+  - physical-invariant-verification
+  - guardrail-eviction
+preferred-citation:
+  type: misc
+  authors:
+    - family-names: "Kim"
+      given-names: "Hyunki"
+      affiliation: "Department of Mechanical Engineering (Smart Manufacturing Convergence), Changwon National University"
+  title: "Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling for Local 3B CAE/FEA Agents"
+  year: 2026
+  month: 12
+  url: "https://github.com/khg7295-dev/benchmark-silent-failure"

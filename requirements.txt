@@ -1,0 +1,4 @@
+build123d>=0.13.0
+matplotlib>=3.10.0
+numpy>=1.26.0
+ansys-mapdl-core>=0.74.0

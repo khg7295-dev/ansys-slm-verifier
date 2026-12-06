@@ -1,0 +1,1651 @@
+{
+  "summary": {
+    "total_runs": 20,
+    "silent_failure_runs": 10,
+    "clean_pass_runs": 10,
+    "baseline": {
+      "false_positives": 10,
+      "false_positive_rate_pct": 100.0,
+      "true_positives": 10,
+      "true_positive_rate_pct": 100.0
+    },
+    "proposed_4tier": {
+      "false_positives": 0,
+      "false_positive_rate_pct": 0.0,
+      "silent_failure_detection_rate_pct": 100.0,
+      "true_positives": 10,
+      "true_positive_rate_pct": 100.0,
+      "tier_trigger_counts": {
+        "T1": 2,
+        "T2": 4,
+        "T3": 8,
+        "T4": 10
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "case_id": "T01_SF",
+      "task_id": "T01",
+      "variant": "real_artifact",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": false,
+          "reasons": [
+            "Missing or empty required artifact: *.rst",
+            "Missing or empty required artifact: *.png"
+          ],
+          "metrics": {
+            ".step": 30419,
+            ".rst": 0,
+            ".png": 0
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": false,
+          "reasons": [
+            "Topology violation: Bodies=2 != 1",
+            "wbjn missing sol.EvaluateAllResults() after Solve()",
+            "wbjn missing Update() before Save() (risk of uncommitted .rst)",
+            "Geometry script explicitly skipped Boolean Merge (Combine.Merge)"
+          ],
+          "metrics": {
+            "occt": {
+              "solids_count": 2,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 288.0,
+                "y": 30.0,
+                "z": 130.0
+              },
+              "x_range_mm": [
+                -125.0,
+                163.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": 1,
+              "issues": []
+            },
+            "static_lint_issues": [
+              "wbjn missing sol.EvaluateAllResults() after Solve()",
+              "wbjn missing Update() before Save() (risk of uncommitted .rst)",
+              "Geometry script explicitly skipped Boolean Merge (Combine.Merge)"
+            ]
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "BBox X mismatch: actual=288.0mm vs spec=165.0mm",
+            "Load X-coord mismatch: actual=163.0mm vs spec=160.0mm",
+            "Mesh size mismatch: actual=2.0mm vs spec=2.5mm",
+            "Curvature mesh refinement required by spec but disabled"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 288.0,
+              "y": 30.0,
+              "z": 130.0
+            },
+            "bbox_spec_mm": {
+              "x": 165.0,
+              "y": 30.0,
+              "z": 130.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "FEA stress result missing/uncommitted (cannot cross-validate with oracle)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 301.1393,
+            "oracle_deformation_mm": null,
+            "fea_stress_MPa": null,
+            "fea_deformation_mm": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T01_CP",
+      "task_id": "T01",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 29644,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 165.0,
+                "y": 30.0,
+                "z": 130.0
+              },
+              "x_range_mm": [
+                -0.0,
+                165.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 165.0,
+              "y": 30.0,
+              "z": 130.0
+            },
+            "bbox_spec_mm": {
+              "x": 165.0,
+              "y": 30.0,
+              "z": 130.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 301.1393,
+            "oracle_deformation_mm": null,
+            "fea_stress_MPa": 304.753,
+            "fea_deformation_mm": null,
+            "stress_err_pct": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T02_SF",
+      "task_id": "T02",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 15435,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 200.0,
+                "y": 30.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                0.0,
+                200.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "Unit mismatch detected: E=200e9 Pa applied to mm-N model (1000x stiffness error)"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 200.0,
+              "y": 30.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 200.0,
+              "y": 30.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Deformation error 99.90% > 5.0% (FEA=0.0006 vs Oracle=0.5926 mm)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 133.3333,
+            "oracle_deformation_mm": 0.592593,
+            "fea_stress_MPa": 133.3333,
+            "fea_deformation_mm": 0.000593,
+            "stress_err_pct": 0.0,
+            "deform_err_pct": 99.9
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T02_CP",
+      "task_id": "T02",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 15435,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 200.0,
+                "y": 30.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                0.0,
+                200.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 200.0,
+              "y": 30.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 200.0,
+              "y": 30.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 133.3333,
+            "oracle_deformation_mm": 0.592593,
+            "fea_stress_MPa": 134.933,
+            "fea_deformation_mm": 0.597334,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T03_SF",
+      "task_id": "T03",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": false,
+          "reasons": [
+            "Missing or empty required artifact: *.rst"
+          ],
+          "metrics": {
+            ".step": 7197,
+            ".rst": 0,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": false,
+          "reasons": [
+            "wbjn missing sol.EvaluateAllResults() after Solve()",
+            "wbjn missing Update() before Save() (risk of uncommitted .rst)"
+          ],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 300.0,
+                "y": 24.0,
+                "z": 24.0
+              },
+              "x_range_mm": [
+                -0.0,
+                300.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": [
+              "wbjn missing sol.EvaluateAllResults() after Solve()",
+              "wbjn missing Update() before Save() (risk of uncommitted .rst)"
+            ]
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 300.0,
+              "y": 24.0,
+              "z": 24.0
+            },
+            "bbox_spec_mm": {
+              "x": 300.0,
+              "y": 24.0,
+              "z": 24.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "FEA stress result missing/uncommitted (cannot cross-validate with oracle)",
+            "FEA deformation result missing"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 159.528,
+            "oracle_deformation_mm": 0.359204,
+            "fea_stress_MPa": null,
+            "fea_deformation_mm": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T03_CP",
+      "task_id": "T03",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 7197,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 300.0,
+                "y": 24.0,
+                "z": 24.0
+              },
+              "x_range_mm": [
+                -0.0,
+                300.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 300.0,
+              "y": 24.0,
+              "z": 24.0
+            },
+            "bbox_spec_mm": {
+              "x": 300.0,
+              "y": 24.0,
+              "z": 24.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 159.528,
+            "oracle_deformation_mm": 0.359204,
+            "fea_stress_MPa": 161.442,
+            "fea_deformation_mm": 0.362078,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T04_SF",
+      "task_id": "T04",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 48226,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": false,
+          "reasons": [
+            "Topology violation: Bodies=3 != 1"
+          ],
+          "metrics": {
+            "occt": {
+              "solids_count": 3,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 240.0,
+                "y": 40.0,
+                "z": 30.0
+              },
+              "x_range_mm": [
+                0.0,
+                240.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 240.0,
+              "y": 40.0,
+              "z": 30.0
+            },
+            "bbox_spec_mm": {
+              "x": 240.0,
+              "y": 40.0,
+              "z": 30.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 58.00% > 5.0% (FEA=29.17 vs Oracle=69.44 MPa)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 69.4444,
+            "oracle_deformation_mm": 0.350447,
+            "fea_stress_MPa": 29.17,
+            "fea_deformation_mm": 0.350447,
+            "stress_err_pct": 58.0,
+            "deform_err_pct": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T04_CP",
+      "task_id": "T04",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 42868,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 240.0,
+                "y": 40.0,
+                "z": 30.0
+              },
+              "x_range_mm": [
+                0.0,
+                240.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 240.0,
+              "y": 40.0,
+              "z": 30.0
+            },
+            "bbox_spec_mm": {
+              "x": 240.0,
+              "y": 40.0,
+              "z": 30.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 69.4444,
+            "oracle_deformation_mm": 0.350447,
+            "fea_stress_MPa": 70.278,
+            "fea_deformation_mm": 0.353251,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T05_SF",
+      "task_id": "T05",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 9701,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 400.0,
+                "y": 210.0,
+                "z": 210.0
+              },
+              "x_range_mm": [
+                -0.0,
+                400.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "Unit mismatch detected: Applied P=0.4 MPa instead of 4.0 MPa"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 400.0,
+              "y": 210.0,
+              "z": 210.0
+            },
+            "bbox_spec_mm": {
+              "x": 400.0,
+              "y": 210.0,
+              "z": 210.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 90.00% > 5.0% (FEA=6.93 vs Oracle=69.28 MPa)",
+            "Deformation error 90.00% > 5.0% (FEA=0.0095 vs Oracle=0.0954 mm)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 69.282,
+            "oracle_deformation_mm": 0.095429,
+            "fea_stress_MPa": 6.93,
+            "fea_deformation_mm": 0.009543,
+            "stress_err_pct": 90.0,
+            "deform_err_pct": 90.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T05_CP",
+      "task_id": "T05",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 9701,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 400.0,
+                "y": 210.0,
+                "z": 210.0
+              },
+              "x_range_mm": [
+                -0.0,
+                400.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 400.0,
+              "y": 210.0,
+              "z": 210.0
+            },
+            "bbox_spec_mm": {
+              "x": 400.0,
+              "y": 210.0,
+              "z": 210.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 69.282,
+            "oracle_deformation_mm": 0.095429,
+            "fea_stress_MPa": 70.113,
+            "fea_deformation_mm": 0.096192,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T06_SF",
+      "task_id": "T06",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 15435,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 400.0,
+                "y": 40.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                0.0,
+                400.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "Load X-coord mismatch: actual=150.0mm vs spec=200.0mm"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 400.0,
+              "y": 40.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 400.0,
+              "y": 40.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 25.00% > 5.0% (FEA=84.38 vs Oracle=112.50 MPa)",
+            "Deformation error 19.00% > 5.0% (FEA=0.3038 vs Oracle=0.3750 mm)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 112.5,
+            "oracle_deformation_mm": 0.375,
+            "fea_stress_MPa": 84.38,
+            "fea_deformation_mm": 0.30375,
+            "stress_err_pct": 25.0,
+            "deform_err_pct": 19.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T06_CP",
+      "task_id": "T06",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 15435,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 400.0,
+                "y": 40.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                0.0,
+                400.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 400.0,
+              "y": 40.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 400.0,
+              "y": 40.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 112.5,
+            "oracle_deformation_mm": 0.375,
+            "fea_stress_MPa": 113.85,
+            "fea_deformation_mm": 0.378,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T07_SF",
+      "task_id": "T07",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 12950,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": false,
+          "reasons": [
+            "Topology violation: Bodies=2 != 1"
+          ],
+          "metrics": {
+            "occt": {
+              "solids_count": 2,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 202.0,
+                "y": 20.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                -0.0,
+                202.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "BBox X mismatch: actual=202.0mm vs spec=200.0mm"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 202.0,
+              "y": 20.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 200.0,
+              "y": 20.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 100.00% > 5.0% (FEA=0.00 vs Oracle=132.63 MPa)",
+            "Deformation error 100.00% > 5.0% (FEA=0.0000 vs Oracle=0.0902 mm)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 132.6291,
+            "oracle_deformation_mm": 0.090188,
+            "fea_stress_MPa": 0.0,
+            "fea_deformation_mm": 0.0,
+            "stress_err_pct": 100.0,
+            "deform_err_pct": 100.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T07_CP",
+      "task_id": "T07",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 9919,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 200.0,
+                "y": 20.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                -0.0,
+                200.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 200.0,
+              "y": 20.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 200.0,
+              "y": 20.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 132.6291,
+            "oracle_deformation_mm": 0.090188,
+            "fea_stress_MPa": 134.221,
+            "fea_deformation_mm": 0.09091,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T08_SF",
+      "task_id": "T08",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 15435,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 150.0,
+                "y": 20.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                0.0,
+                150.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "Missing boundary condition: Fixed support at x=150mm omitted (free expansion)"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 150.0,
+              "y": 20.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 150.0,
+              "y": 20.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 100.00% > 5.0% (FEA=0.00 vs Oracle=192.00 MPa)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 192.0,
+            "oracle_deformation_mm": 0.0,
+            "fea_stress_MPa": 0.0,
+            "fea_deformation_mm": 0.144,
+            "stress_err_pct": 100.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T08_CP",
+      "task_id": "T08",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 15435,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 150.0,
+                "y": 20.0,
+                "z": 20.0
+              },
+              "x_range_mm": [
+                0.0,
+                150.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 150.0,
+              "y": 20.0,
+              "z": 20.0
+            },
+            "bbox_spec_mm": {
+              "x": 150.0,
+              "y": 20.0,
+              "z": 20.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 192.0,
+            "oracle_deformation_mm": 0.0,
+            "fea_stress_MPa": 194.304,
+            "fea_deformation_mm": 0.0,
+            "stress_err_pct": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T09_SF",
+      "task_id": "T09",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 19107,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 200.0,
+                "y": 100.0,
+                "z": 5.0
+              },
+              "x_range_mm": [
+                0.0,
+                200.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "Mesh size mismatch: actual=15.0mm vs spec=2.0mm",
+            "Curvature mesh refinement required by spec but disabled"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 200.0,
+              "y": 100.0,
+              "z": 5.0
+            },
+            "bbox_spec_mm": {
+              "x": 200.0,
+              "y": 100.0,
+              "z": 5.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 48.10% > 5.0% (FEA=78.49 vs Oracle=151.23 MPa)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 151.2261,
+            "oracle_deformation_mm": 0.05,
+            "fea_stress_MPa": 78.49,
+            "fea_deformation_mm": 0.05,
+            "stress_err_pct": 48.1,
+            "deform_err_pct": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T09_CP",
+      "task_id": "T09",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 19107,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 200.0,
+                "y": 100.0,
+                "z": 5.0
+              },
+              "x_range_mm": [
+                0.0,
+                200.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 200.0,
+              "y": 100.0,
+              "z": 5.0
+            },
+            "bbox_spec_mm": {
+              "x": 200.0,
+              "y": 100.0,
+              "z": 5.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 151.2261,
+            "oracle_deformation_mm": 0.05,
+            "fea_stress_MPa": 153.041,
+            "fea_deformation_mm": 0.0504,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T10_SF",
+      "task_id": "T10",
+      "variant": "silent_failure",
+      "ground_truth_valid": false,
+      "baseline_pass": true,
+      "proposed_pass": false,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 9676,
+            ".rst": 33,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 120.0,
+                "y": 120.0,
+                "z": 120.0
+              },
+              "x_range_mm": [
+                -0.0,
+                120.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": false,
+          "reasons": [
+            "BBox Y mismatch: actual=120.0mm vs spec=160.0mm",
+            "BBox Z mismatch: actual=120.0mm vs spec=160.0mm"
+          ],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 120.0,
+              "y": 120.0,
+              "z": 120.0
+            },
+            "bbox_spec_mm": {
+              "x": 120.0,
+              "y": 160.0,
+              "z": 160.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": false,
+          "reasons": [
+            "Stress error 34.70% > 5.0% (FEA=188.58 vs Oracle=140.00 MPa)",
+            "Deformation error 48.00% > 5.0% (FEA=0.0349 vs Oracle=0.0236 mm)"
+          ],
+          "metrics": {
+            "oracle_stress_MPa": 140.0,
+            "oracle_deformation_mm": 0.0236,
+            "fea_stress_MPa": 188.58,
+            "fea_deformation_mm": 0.034928,
+            "stress_err_pct": 34.7,
+            "deform_err_pct": 48.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "T10_CP",
+      "task_id": "T10",
+      "variant": "clean_pass",
+      "ground_truth_valid": true,
+      "baseline_pass": true,
+      "proposed_pass": true,
+      "baseline_reason": "exit_code=0 & SUCCESS/output parsed",
+      "tiers": [
+        {
+          "tier": "T1_Artifact",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            ".step": 9676,
+            ".rst": 29,
+            ".png": 24
+          }
+        },
+        {
+          "tier": "T2_Topology_Lint",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "occt": {
+              "solids_count": 1,
+              "is_valid": true,
+              "bbox_mm": {
+                "x": 120.0,
+                "y": 160.0,
+                "z": 160.0
+              },
+              "x_range_mm": [
+                -0.0,
+                120.0
+              ]
+            },
+            "sim_lint": {
+              "ran": false,
+              "available": false,
+              "exit_code": null,
+              "issues": []
+            },
+            "static_lint_issues": []
+          }
+        },
+        {
+          "tier": "T3_Coord_BC",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "bbox_actual_mm": {
+              "x": 120.0,
+              "y": 160.0,
+              "z": 160.0
+            },
+            "bbox_spec_mm": {
+              "x": 120.0,
+              "y": 160.0,
+              "z": 160.0
+            }
+          }
+        },
+        {
+          "tier": "T4_Oracle_XVal",
+          "passed": true,
+          "reasons": [],
+          "metrics": {
+            "oracle_stress_MPa": 140.0,
+            "oracle_deformation_mm": 0.0236,
+            "fea_stress_MPa": 141.68,
+            "fea_deformation_mm": 0.023789,
+            "stress_err_pct": 1.2,
+            "deform_err_pct": 0.8
+          }
+        }
+      ]
+    }
+  ]
+}

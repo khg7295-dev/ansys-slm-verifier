@@ -1,0 +1,6 @@
+target_kb,actual_kb,est_prompt_tokens,ollama_eval_prompt_tokens,ctx_occupancy_pct,ascii_compliance_pct,single_solid_pct,true_pass_pct,valid_response_pct,ms_per_tok
+0.0,0.0,0,538.8,0.0,100.0,0.0,0.0,100.0,105.3
+4.6,4.6,973,2172.8,11.9,60.0,10.0,0.0,60.0,133.61
+25.0,25.0,6428,4098.0,78.5,90.0,0.0,0.0,90.0,172.01
+80.0,80.0,18809,4098.0,229.6,70.0,0.0,0.0,70.0,156.22
+200.0,200.0,49489,4098.0,604.1,100.0,0.0,0.0,100.0,156.86
