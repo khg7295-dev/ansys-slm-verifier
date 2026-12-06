@@ -1,13 +1,14 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{enumitem}
 
-\title{\textbf{Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling for Local 3B CAE/FEA Agents}}
+\title{\textbf{Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling on a 10-Task Solid Mechanics Benchmark with Local \texttt{qwen2.5-coder:3b}}}
 
 \author{
   Hyeongi Kim\\
@@ -21,35 +22,35 @@
 \maketitle
 
 \begin{abstract}
-Autonomous LLM agents for Computer-Aided Engineering (CAE) and Finite Element Analysis (FEA) are predominantly evaluated using \emph{proxy metrics}: process exit code~0, log keyword matching (\texttt{SUCCESS}), or syntactic script validity. Through forensic inspection of real ANSYS Workbench artifacts and 110 live empirical runs on a CPU-only local 3B quantized model (\texttt{qwen2.5-coder:3b}) coupled with \texttt{build123d} (OCCT) and headless ANSYS~2026~R1 MAPDL, we expose two structural bottlenecks in agentic CAE architectures: (1)~\textbf{Silent False-Success}, where syntactically valid scripts violate physical invariants (unmerged multi-body CAD, unit mismatches, uncommitted \texttt{file.rst} files), and (2)~\textbf{Guardrail Collapse via Silent Context Eviction}, where bloating system prompts from 0\,KB to 200\,KB triggers a hard clipping ceiling at $p_{\text{tok}} = 4,098$ tokens (50.0\% of an 8,192-token window) in Ollama, silently evicting core engineering rules while inflating decode latency by +63.4\% (105.3 to 172.0\,ms/tok). To overcome both bottlenecks without cloud APIs or GPU fine-tuning, we propose an architecture combining \textbf{Deterministic CAD/MAPDL Skeletons}, an \textbf{English Ultra-Compact JSON Slot-Filling Schema} (430\,B, 4.05\% context occupancy), and a \textbf{4-Tier Physical Invariant Verification Gate} anchored to closed-form solid mechanics oracles ($|\epsilon| \le 5\%$). On a 10-task standard solid mechanics benchmark, our architecture elevates the local 3B model's True Physical Pass Rate from \textbf{0.0\% to 80.0\%}, cuts decode latency to \textbf{95.34\,ms/tok} (-28.6\% vs.\ 4.6\,KB Korean harness), and reduces the Organic Silent Failure Rate from \textbf{20.0\% to 0.0\%}.
+Autonomous LLM agents for Computer-Aided Engineering (CAE) and Finite Element Analysis (FEA) are predominantly evaluated using \emph{proxy metrics}: process exit code~0, log keyword matching (\texttt{SUCCESS}), or syntactic script validity. Through forensic inspection of a real ANSYS Workbench artifact and 110 live empirical runs on a \textbf{10-task canonical solid mechanics benchmark} using a CPU-only local 3B quantized model (\texttt{qwen2.5-coder:3b}) coupled with \texttt{build123d} (OCCT) and headless ANSYS~2026~R1 MAPDL, we expose two structural bottlenecks in local agentic CAE pipelines: (1)~\textbf{Silent False-Success}, where syntactically valid scripts violate physical invariants (unmerged multi-body CAD, unit mismatches, uncommitted \texttt{file.rst} files), yielding a \textbf{100.0\% Diagnostic FPR} on our flawed diagnostic cohort and a \textbf{20.0\% Organic SFR} in live execution; and (2)~\textbf{Guardrail Collapse via Silent Context Eviction}, where bloating system prompts from 0\,KB to 200\,KB under our local Windows~11 / Ollama~v0.40.16 deployment (\texttt{POST /api/chat}, $\texttt{num\_ctx} = 8192$) caused the server's logged \texttt{prompt\_eval\_count} to clip at $p_{\text{tok}} = 4,098$ tokens ($\ge 25$\,KB), silently evicting core engineering rules while inflating decode latency by +63.4\% (105.3 to 172.0\,ms/tok). To overcome both bottlenecks without cloud APIs or GPU fine-tuning, we propose \textbf{Deterministic CAD/MAPDL Skeletons}, an \textbf{English Ultra-Compact JSON Slot-Filling Schema} (430\,B, 4.05\% context occupancy), and a \textbf{4-Tier Physical Invariant Verification Gate} anchored to closed-form solid mechanics oracles ($|\epsilon| \le 5\%$). On this 10-task benchmark, our architecture elevates local \texttt{qwen2.5-coder:3b} True Physical Pass Rate from \textbf{0.0\% to 80.0\%}, cuts decode latency to \textbf{95.34\,ms/tok} (-28.6\% vs.\ 4.6\,KB Korean harness), and reduces both Diagnostic FPR (100.0\% $\rightarrow$ 0.0\%) and Organic SFR (20.0\% $\rightarrow$ 0.0\%).
 \end{abstract}
 
 \section{Introduction}
 Large Language Model (LLM) agents are increasingly applied to mechanical design and Finite Element Analysis (FEA) automation~\cite{tian2024_1,jadhav2024_8,hamdi2026_5}. However, real-world industrial engineering workflows face two severe deployment constraints: (i)~strict intellectual property and cost boundaries that motivate \emph{local-first} Small Language Models (SLMs, $\le 3$B parameters on CPU-only laptops), and (ii)~zero tolerance for \emph{silent failures}, where a simulation terminates with exit code~0 yet yields physically invalid stresses or displacements.
 
-Recent audits highlight that ``done is not correct'' in agentic CAD and tool-use pipelines~\cite{rodrigues2026_13,liu2026_14,zhang2026_15}. In a forensic audit of an actual ANSYS~2026~R1 crank-arm static structural run (\texttt{ansys-v261-static-structural}), both SpaceClaim (\texttt{sc\_run.log}) and Workbench (\texttt{wb\_run.log}) reported \texttt{SUCCESS} with exit code~0. Yet direct Open CASCADE (OCCT) inspection of \texttt{crank\_model.step} revealed four simultaneous physical violations: (1)~Boolean unite was skipped (\texttt{Bodies = 2} instead of~1), (2)~the main shaft extruded in the $-X$ direction yielding $X \in [-125, 163]$\,mm (\texttt{BBox.X = 288.0\,mm} vs.\ specified 165.0\,mm, +74.5\% error), (3)~the load point shifted from $x=160$\,mm to $x=163$\,mm while \texttt{theory\_check.py} still assumed $160$\,mm, and (4)~\texttt{Update()} and \texttt{EvaluateAllResults()} were omitted, leaving zero \texttt{file.rst} solver results on disk.
+Recent audits highlight that ``done is not correct'' in agentic CAD and tool-use pipelines~\cite{rodrigues2026_13,liu2026_14,zhang2026_15}. In a forensic audit of an actual ANSYS~2026~R1 crank-arm static structural run (\texttt{ansys-v261-static-structural}), both SpaceClaim (\texttt{sc\_run.log}) and Workbench (\texttt{wb\_run.log}) reported \texttt{SUCCESS} with exit code~0. Yet direct Open CASCADE (OCCT) inspection of \texttt{crank\_model.step} revealed four simultaneous physical violations: (1)~Boolean unite was skipped ($\texttt{Bodies} = 2$ instead of~1), (2)~the main shaft extruded in the $-X$ direction yielding $X \in [-125, 163]$\,mm (\texttt{BBox.X = 288.0\,mm} vs.\ specified 165.0\,mm, +74.5\% error), (3)~the load point shifted from $x=160$\,mm to $x=163$\,mm while \texttt{theory\_check.py} still assumed $160$\,mm, and (4)~\texttt{Update()} and \texttt{EvaluateAllResults()} were omitted, leaving zero \texttt{file.rst} solver results on disk.
 
-In this work, we make four empirical and architectural contributions:
+In this work, scoped to a 10-task canonical solid mechanics benchmark on local \texttt{qwen2.5-coder:3b}, we make four empirical and architectural contributions:
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{10-Task Analytical-Oracle CAE Benchmark:} We release a reproducible 10-task solid mechanics suite (\texttt{T01}--\texttt{T10}) with exact closed-form stress and deformation oracles ($\sigma=My/I$, $\tau=Tr/J$, Castigliano stepped beams, thin/thick Lam\'e cylinders, thermal stress, and Peterson/Kirsch stress concentration).
-  \item \textbf{4-Tier Physical Invariant Gate:} We replace exit-code proxy checks with a deterministic four-tier gate spanning artifact integrity, OCCT B-Rep topology ($\texttt{Bodies} == 1$), bounding-box/boundary-condition alignment, and analytical-FEA cross-validation ($|\epsilon| \le 5\%$).
-  \item \textbf{Empirical Guardrail Collapse Curve (Experiment~B):} Across 50 live local runs (0\,KB to 200\,KB system harnesses), we uncover a two-stage phase transition: Korean tokenization bloat degrades compliance at 26.5\% occupancy (4.6\,KB), followed by \emph{Silent Guardrail Eviction} at Ollama's hard $p_{\text{tok}} = 4,098$ token ceiling ($\ge 25$\,KB), collapsing single-solid generation to 0\% and spiking latency by +63.4\%.
-  \item \textbf{Skeleton + Ultra-Compact EN JSON Slot-Filling (Experiment~C):} By decoupling deterministic CAD/MAPDL API skeletons from parameter extraction via a 430\,B English JSON schema (4.05\% context), we lift a CPU-only \texttt{qwen2.5-coder:3b} model from 0\% (Exp~A) to \textbf{80.0\% True Physical Pass} while catching 100\% of organic silent failures (20.0\% $\rightarrow$ 0.0\% FPR).
+  \item \textbf{10-Task Analytical-Oracle CAE Benchmark:} We release a reproducible 10-task solid mechanics suite (\texttt{T01}--\texttt{T10}, Table~\ref{tab:tasks}) with exact closed-form stress and deformation oracles ($\sigma=My/I$, $\tau=Tr/J$, Castigliano stepped beams, thin/thick Lam\'e cylinders, thermal stress, and Peterson/Kirsch stress concentration).
+  \item \textbf{4-Tier Physical Invariant Gate:} We replace exit-code proxy checks with a deterministic four-tier gate spanning artifact integrity, OCCT B-Rep topology ($\texttt{Bodies} == 1$), bounding-box/boundary-condition alignment, and analytical-FEA cross-validation ($|\epsilon| \le 5\%$), clearly distinguishing \emph{Diagnostic FPR} from \emph{Organic SFR}.
+  \item \textbf{Empirical Guardrail Collapse Curve (Experiment~B):} Across 50 live local runs (0\,KB to 200\,KB harnesses) on Windows~11 / Ollama~v0.40.16 ($\texttt{num\_ctx} = 8192$), we observe a two-stage degradation: Korean tokenization bloat degrades compliance at 26.5\% occupancy (4.6\,KB), followed by \emph{Silent Guardrail Eviction} when \texttt{prompt\_eval\_count} clips at $p_{\text{tok}} = 4,098$ tokens ($\ge 25$\,KB), collapsing single-solid generation to 0\% and spiking latency by +63.4\%.
+  \item \textbf{Skeleton + Ultra-Compact EN JSON Slot-Filling (Experiment~C):} By decoupling deterministic CAD/MAPDL API skeletons from parameter extraction via a 430\,B English JSON schema (4.05\% context), we lift CPU-only \texttt{qwen2.5-coder:3b} from 0.0\% (Exp~A) to \textbf{80.0\% True Physical Pass} while reducing Organic SFR from 20.0\% $\rightarrow$ 0.0\%.
 \end{enumerate}
 
 \section{Related Work}
 \paragraph{LLM Agents for CAD and FEA.}
-Multi-agent FEA frameworks such as ALL-FEM~\cite{deotale2026_2}, PDE-Agents~\cite{adhikari2026_4}, VFEAgent~\cite{zhang2026_7}, and physics-guided mesh refinement agents~\cite{bali2026_10,starostina2026_9} demonstrate impressive end-to-end simulation orchestration, primarily relying on cloud frontier LLMs or GPU fine-tuning. Lightweight multi-agent structural systems~\cite{geng2025_3} focus on simplified 2D frames rather than coupled 3D OCCT CAD + commercial MAPDL execution. Open-source efforts such as \texttt{ansys/pymapdl-mcp}~\cite{ansys2026mapdl} and \texttt{build123d}~\cite{build123d2025} expose programmatic interfaces but lack built-in analytical-oracle verification gates.
+Multi-agent FEA frameworks such as ALL-FEM~\cite{deotale2026_2}, PDE-Agents~\cite{adhikari2026_4}, VFEAgent~\cite{zhang2026_7}, and physics-guided mesh refinement agents~\cite{bali2026_10,starostina2026_9} demonstrate end-to-end simulation orchestration, primarily relying on cloud frontier LLMs or GPU fine-tuning. Lightweight multi-agent structural systems~\cite{geng2025_3} focus on simplified 2D frames rather than coupled 3D OCCT CAD + commercial MAPDL execution. Open-source efforts such as \texttt{ansys/pymapdl-mcp}~\cite{ansys2026mapdl} and \texttt{build123d}~\cite{build123d2025} expose programmatic interfaces but lack built-in physical invariant verification gates.
 
 \paragraph{Silent Failures and Context Degradation.}
-Parallel literature has begun formalizing silent failures in autonomous CAD actions~\cite{rodrigues2026_13}, self-evolving skill libraries~\cite{zhang2026_15}, and bounded-context simulation harnesses~\cite{lei2026_6}. Unlike prior work that evaluates cloud models or synthetic prompt perturbations, our study empirically links \emph{local runtime context eviction} (Ollama's 4,098-token clip) with \emph{real commercial FEA physical accuracy} on CPU-only 3B hardware~\cite{hui2024qwen25coder}.
+Parallel literature has begun formalizing silent failures in autonomous CAD actions~\cite{rodrigues2026_13}, self-evolving skill libraries~\cite{zhang2026_15}, and bounded-context simulation harnesses~\cite{lei2026_6}. Unlike prior work that evaluates cloud models or synthetic prompt perturbations, our study empirically links \emph{local runtime context clipping} (observed in Ollama~v0.40.16 at $p_{\text{tok}} = 4,098$) with \emph{real commercial FEA physical accuracy} on CPU-only 3B hardware~\cite{hui2024qwen25coder}.
 
 \section{Methodology}
 \subsection{10-Task Closed-Form Solid Mechanics Benchmark}
-We define 10 canonical tasks in \texttt{specs/tasks\_10.json} using a strict \texttt{mm-N-MPa} unit system: \texttt{T01} Crank arm (combined bending + torsion, $\sigma_{\text{vm}}=301.14$\,MPa), \texttt{T02} Cantilever beam ($133.33$\,MPa), \texttt{T03} Circular torsion shaft ($\sigma_{\text{vm}}=\sqrt{3}\tau=159.53$\,MPa), \texttt{T04} 3-section stepped beam ($69.44$\,MPa), \texttt{T05} Thin-walled pressure vessel ($69.28$\,MPa), \texttt{T06} Simply supported beam ($112.50$\,MPa), \texttt{T07} 2-section stepped axial bar ($132.63$\,MPa), \texttt{T08} Thermally constrained bar ($\sigma_{\text{th}}=E\alpha\Delta T=192.00$\,MPa), \texttt{T09} Plate with central circular hole (Peterson $K_t=2.722$, $\sigma_{\max}=151.23$\,MPa), and \texttt{T10} Thick-walled Lam\'e cylinder ($140.00$\,MPa).
+We define 10 canonical linear-elastic and thermal tasks in \texttt{specs/tasks\_10.json} using a strict \texttt{mm-N-MPa} unit system ($E = 200$\,GPa, $\nu = 0.3$ for steel; $E = 70$\,GPa, $\nu = 0.33$ for the \texttt{T05} liner; $\alpha = 1.2\times 10^{-5}\,/^\circ\text{C}$ for \texttt{T08}). Complete geometric dimensions, loads, boundary conditions, closed-form analytical formulas, and reference oracle stresses ($\sigma_{\text{oracle}}$) are listed in Table~\ref{tab:tasks} to enable direct independent hand-verification.
 
-\subsection{4-Tier Physical Invariant Verification Gate}
-Given a solver execution directory in ASCII-isolated \texttt{C:\textbackslash temp\_ansys}, we compare:
+\subsection{4-Tier Physical Invariant Gate and Evaluation Metrics}
+Given a solver execution directory in ASCII-isolated \texttt{temp\_ansys}, we compare:
 \begin{itemize}[leftmargin=*]
   \item \textbf{Baseline (Proxy Metric):} Passes iff process exit code $\in \{0, 8\}$ and either \texttt{SUCCESS} or any numeric value is parsed from stdout/logs.
   \item \textbf{Proposed (4-Tier Invariant Gate):}
@@ -61,75 +62,115 @@ Given a solver execution directory in ASCII-isolated \texttt{C:\textbackslash te
     \end{enumerate}
 \end{itemize}
 
+To eliminate ambiguity between synthetic stress-testing and live agent evaluation, we define two distinct false-positive metrics:
+\begin{align}
+  \text{Diagnostic FPR} &= \frac{\text{FP}_{\text{diag}}}{N_{\text{diag}}} \times 100\% \quad (\text{on } N_{\text{diag}} = 10 \text{ flawed diagnostic cases}), \\
+  \text{Organic SFR} &= \frac{\text{FP}_{\text{org}}}{N_{\text{tasks}}} \times 100\% \quad (\text{on } N_{\text{tasks}} = 10 \text{ live autonomous runs}),
+\end{align}
+where $\text{FP}$ counts runs accepted as \texttt{PASS} by a verifier despite violating at least one physical invariant in Tiers~1--4. On the $N_{\text{diag}}=10$ diagnostic cohort (including the real \texttt{crank\_model.step} forensic artifact), Baseline exhibits \textbf{100.0\% Diagnostic FPR} ($10/10$) whereas the 4-Tier Gate achieves \textbf{0.0\% Diagnostic FPR} ($0/10$) with \textbf{100.0\% TPR} ($10/10$) on clean controls.
+
 \subsection{Skeleton + English Ultra-Compact JSON Slot-Filling}
 To prevent 3B API hallucination and context eviction, we separate \emph{deterministic execution} (verified Python \texttt{build123d} and ANSYS MAPDL \texttt{.inp} templates) from \emph{semantic parameter extraction}. The LLM receives a 430\,B English system prompt enforcing \texttt{mm-N-MPa} unit conversions ($1\,\text{GPa}=1000\,\text{MPa}$, $1\,\text{kN}=1000\,\text{N}$, $1\,\text{N}\cdot\text{m}=1000\,\text{N}\cdot\text{mm}$) and outputs only a raw JSON slot object. On failure, a stateless \texttt{Pass@3} repair loop injects only the prior JSON plus a single-line quantitative diagnostic from the lowest failing tier.
 
 \section{Experiments and Results}
-All experiments ran locally on an Intel Core i7-1165G7 (16\,GB RAM, no discrete GPU) running Ollama \texttt{qwen2.5-coder:3b} (\texttt{Q4\_K\_M}, $\texttt{num\_ctx} = 8192$), \texttt{build123d 0.13.0}, and headless ANSYS~2026~R1 (\texttt{ANSYS261.exe -b}).
+All experiments ran locally on Windows~11 (\texttt{10.0.26200}, Intel Core i7-1165G7, 16\,GB RAM, no discrete GPU) running Ollama~\texttt{v0.40.16} (\texttt{POST http://127.0.0.1:11434/api/chat}, \texttt{qwen2.5-coder:3b} \texttt{Q4\_K\_M}, $\texttt{num\_ctx} = 8192$), \texttt{build123d 0.13.0}, and headless ANSYS~2026~R1 (\texttt{ANSYS261.exe -b}).
 
 \subsection{Experiment A \& C: Free-Form vs.\ Slot-Filling Breakthrough}
-Table~\ref{tab:main} summarizes 110 total empirical runs across Experiments~A, B, and~C. In Experiment~A (30 free-form runs), \texttt{qwen2.5-coder:3b} complied with ASCII paths 100\% of the time (30/30) yet failed at the API capacity floor (\texttt{CAD\_EC0 = 0/30}, \texttt{MAPDL\_EC0 = 0/30}), confirming that closed-loop feedback alone cannot rescue free-form code generation on a 3B model. In contrast, Experiment~C (430\,B English JSON slot-filling, average 332 prompt tokens, 4.05\% context occupancy) achieved \textbf{100\% single-solid CAD}, \textbf{100\% MAPDL convergence}, and \textbf{80.0\% True Physical Pass (8/10)} in 1 turn, cutting decode latency to \textbf{95.34\,ms/tok}. Crucially, the Baseline proxy misclassified 2/10 runs (\texttt{T03}, \texttt{T09}) as \texttt{PASS} (\textbf{20.0\% Organic Silent Failure Rate}), whereas the 4-Tier Gate blocked both (\textbf{0.0\% FPR}).
+Table~\ref{tab:main} summarizes all 110 live runs across Experiments~A, B, and~C, aligned 1-to-1 with Figure~\ref{fig:breakthrough}, and Table~\ref{tab:tasks} reports full per-task input parameters and Experiment~C results. In Experiment~A (30 free-form runs), \texttt{qwen2.5-coder:3b} complied with ASCII paths 100\% of the time (30/30) yet failed at the API capacity floor (\texttt{CAD\_EC0 = 0/30}, \texttt{MAPDL\_EC0 = 0/30}). In Experiment~C (430\,B English JSON slot-filling, mean 332 prompt tokens, 4.05\% context occupancy), the same 3B model achieved \textbf{100.0\% single-solid CAD}, \textbf{100.0\% MAPDL convergence}, and \textbf{80.0\% True Physical Pass (8/10)} on Pass@1 (and Pass@3), cutting decode latency to \textbf{95.34\,ms/tok}. Crucially, Baseline falsely accepted \texttt{T03} and \texttt{T09} (\textbf{20.0\% Organic SFR}), whereas the 4-Tier Gate blocked both (\textbf{0.0\% Organic SFR}).
 
 \begin{table*}[t]
 \centering
-\caption{Quantitative comparison across Experiments A, B, and C on local \texttt{qwen2.5-coder:3b} + ANSYS~2026~R1 MAPDL.}
+\caption{Quantitative comparison across Experiments A, B, and C on local \texttt{qwen2.5-coder:3b} + ANSYS~2026~R1 MAPDL ($N_{\text{tasks}}=10$). Rows match Figure~\ref{fig:breakthrough} directly.}
 \label{tab:main}
 \small
-\setlength{\tabcolsep}{7pt}
+\setlength{\tabcolsep}{6pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-\textbf{Architecture / Experiment} & \textbf{Prompt (tok)} & \textbf{Bodies==1} & \textbf{MAPDL .rst} & \textbf{True Pass} & \textbf{Organic SF / Lat.} \\
+\textbf{Architecture / Experiment} & \textbf{Prompt (tok)} & \textbf{Bodies==1} & \textbf{MAPDL .rst} & \textbf{True Pass ($\le 5\%$)} & \textbf{Organic SFR} & \textbf{Latency} \\
 \midrule
-Exp A: Free-Form 3B (Pass@3) & Multi-turn & 0\% & 0\% & 0/10 (0\%) & 0\% / 115.0\,ms \\
-Exp B: 4.6\,KB Korean Harness & 2,173 (26.5\%) & 10\% & 0\% & 0/10 (0\%) & 0\% / 133.6\,ms \\
-Exp B: 25--200\,KB Bloat & 4,098 (50\% clip) & 0\% & 0\% & 0/10 (0\%) & 0\% / 156--172\,ms \\
+Exp A: Free-Form 3B (Pass@3) & Multi-turn & 0\% & 0\% & 0/10 (0.0\%) & 0/10 (0.0\%) & 115.0\,ms/tok \\
+Exp B: 4.6\,KB Korean Harness (Pass@1) & 2,173 (26.5\%) & 10\% & 0\% & 0/10 (0.0\%) & 0/10 (0.0\%) & 133.6\,ms/tok \\
+Exp B: 25--200\,KB Bloat (Pass@1) & 4,098 (50\% clip) & 0\% & 0\% & 0/10 (0.0\%) & 0/10 (0.0\%) & 156--172\,ms/tok \\
 \midrule
-Exp C: Baseline Proxy (Pass@1) & 332 (4.05\%) & 100\% & 100\% & 8/10 (80\%) & \textbf{20.0\% FP} / 95.3\,ms \\
-\textbf{Exp C: 4-Tier Gate (Ours)} & \textbf{332 (4.05\%)} & \textbf{100\%} & \textbf{100\%} & \textbf{8/10 (80\%)} & \textbf{0.0\% FP} / \textbf{95.3\,ms} \\
+Exp C: Baseline Proxy (Pass@1) & 332 (4.05\%) & 100\% & 100\% & 8/10 (80.0\%) & \textbf{2/10 (20.0\%)} & 95.3\,ms/tok \\
+Exp C: 4-Tier Gate (Pass@1, Ours) & 332 (4.05\%) & 100\% & 100\% & 8/10 (80.0\%) & \textbf{0/10 (0.0\%)} & 95.3\,ms/tok \\
+\textbf{Exp C: 4-Tier Gate (Pass@3, Ours)} & \textbf{332 (4.05\%)} & \textbf{100\%} & \textbf{100\%} & \textbf{8/10 (80.0\%)} & \textbf{0/10 (0.0\%)} & \textbf{95.3\,ms/tok} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
 
-\subsection{Experiment B: Guardrail Collapse Curve and Phase Transition}
-Figure~\ref{fig:collapse} plots Experiment~B (50 runs across 0, 4.6, 25, 80, and 200\,KB real Bijang harnesses). Two distinct phase transitions emerge:
+\begin{table*}[t]
+\centering
+\caption{Complete 10-task benchmark specifications (\texttt{specs/tasks\_10.json}), analytical oracle formulas, and Experiment~C live FEA results on \texttt{qwen2.5-coder:3b} + ANSYS~2026~R1.}
+\label{tab:tasks}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrrrc@{}}
+\toprule
+\textbf{ID} & \textbf{Task \& Key Geometry (mm)} & \textbf{Load \& BC} & \textbf{Analytical Oracle} & $\sigma_{\text{oracle}}$ & $\sigma_{\text{FEA}}$ & $|\epsilon|$ & \textbf{Gate} \\
+\midrule
+T01 & Crank: shaft $d{=}20, L{=}130$; arm $z{=}100$; pin $d{=}10, x{\le}165$ & Fixed $x{=}0$; $F{=}1300$\,N ($-Y$) at $x{=}160$ & $\sqrt{(32Fx/\pi d^3)^2 + 3(16Fz/\pi d^3)^2}$ & 301.14 & 301.18 & 0.01\% & PASS \\
+T02 & Cantilever beam: $L{=}200, b{=}20, h{=}30$ & Fixed $x{=}0$; tip $F{=}2000$\,N ($-Y$) & $6FL/(bh^2)$ & 133.33 & 133.33 & 0.00\% & PASS \\
+T03 & Circular torsion shaft: $L{=}300, d{=}24.0$ & Fixed $x{=}0$; $T{=}250$\,N$\cdot$m at $x{=}300$ & $\sqrt{3}\cdot 16T/(\pi d^3)$ & 159.53 & 0.16 & 99.90\% & BLOCK \\
+T04 & 3-sec beam: $L_i{=}80$; $(b,h){=}(30,40),(24,32),(18,24)$ & Fixed $x{=}0$; tip $F{=}1500$\,N ($-Y$) & $\max_i [6F(L{-}x_i)/(b_i h_i^2)]$ & 69.44 & 69.44 & 0.00\% & PASS \\
+T05 & Thin pressure vessel: $r_i{=}100, t{=}5, L{=}400$ & End $u_y{=}0$; $P{=}4.0$\,MPa internal & $\sqrt{\sigma_h^2 - \sigma_h\sigma_a + \sigma_a^2}$ & 69.28 & 71.03 & 2.52\% & PASS \\
+T06 & Simply supported beam: $L{=}400, b{=}20, h{=}40$ & Pin $x{=}0$, roller $x{=}400$; $F{=}6000$\,N mid & $(FL/4)(h/2)/I$ & 112.50 & 112.50 & 0.00\% & PASS \\
+T07 & 2-sec axial bar: $L_1{=}100, d_1{=}20$; $L_2{=}100, d_2{=}12$ & Fixed $x{=}0$; axial $F{=}15000$\,N ($+X$) & $4F/(\pi d_2^2)$ & 132.63 & 132.65 & 0.02\% & PASS \\
+T08 & Thermal bar: $L{=}150, b{=}20, h{=}20$ & Both ends fixed; $\Delta T{=}80^\circ$C & $E\alpha\Delta T$ & 192.00 & 192.00 & 0.00\% & PASS \\
+T09 & Plate w/ hole: $L{=}200, W{=}100, t{=}5, d_{\text{hole}}{=}10$ & Axial $F{=}25000$\,N ($+X$) & $K_t F/[(W{-}d_{\text{hole}})t]$, $K_t{=}2.722$ & 151.23 & 142.88 & 5.52\% & BLOCK \\
+T10 & Thick Lam\'e cylinder: $r_i{=}40, r_o{=}80, L{=}120$ & Open-end; $P_i{=}60$\,MPa internal & $\sqrt{\sigma_\theta^2 - \sigma_\theta\sigma_r + \sigma_r^2}$ & 140.00 & 134.31 & 4.06\% & PASS \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Experiment B: Guardrail Collapse Curve and Observed Clipping}
+Figure~\ref{fig:collapse} plots Experiment~B (50 runs across 0, 4.6, 25, 80, and 200\,KB real Bijang harnesses). Under our local Windows~11 / Ollama~\texttt{v0.40.16} (\texttt{POST /api/chat}, $\texttt{num\_ctx} = 8192$) runtime, two distinct transitions emerge:
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{Tokenization Tax at 26.5\% Occupancy (4.6\,KB):} Korean UTF-8 rules expand 4.6\,KB into $\sim$1,634 tokens ($p_{\text{tok}} = 2,173$), dropping valid response rate from 100\% to 60\% and raising latency by +26.9\% (105.3 $\rightarrow$ 133.6\,ms/tok). Yet 4.6\,KB is the \emph{only} free-form level achieving $>0\%$ single-solid OCCT generation (10\%, \texttt{T06}).
-  \item \textbf{Silent Guardrail Eviction at 50.0\% Clipping ($\ge 25$\,KB):} At 25\,KB, 80\,KB, and 200\,KB, Ollama hard-clips $p_{\text{tok}}$ to exactly \textbf{4,098 tokens}, silently evicting the leading engineering guardrails while latency spikes +63.4\% (172.01\,ms/tok) and single-solid success collapses to \textbf{0.0\%}. The apparent rebound of ASCII compliance at 200\,KB (100\%) is an artifact of total guardrail eviction, leaving only the trailing user prompt.
+  \item \textbf{Tokenization Tax at 26.5\% Occupancy (4.6\,KB):} Korean UTF-8 rules expand 4.6\,KB into $\sim$1,634 tokens (logged \texttt{prompt\_eval\_count} $p_{\text{tok}} = 2,173$), dropping valid response rate from 100\% to 60\% and raising latency by +26.9\% (105.3 $\rightarrow$ 133.6\,ms/tok). Yet 4.6\,KB is the \emph{only} free-form level achieving $>0\%$ single-solid OCCT generation (10\%, \texttt{T06}).
+  \item \textbf{Silent Guardrail Eviction at Observed Clipping ($p_{\text{tok}} = 4,098$, $\ge 25$\,KB):} For all payloads $\ge 25$\,KB (25, 80, and 200\,KB), our Ollama~v0.40.16 endpoint consistently logged \texttt{prompt\_eval\_count = 4098} despite requesting $\texttt{num\_ctx} = 8192$, silently evicting the leading engineering guardrails while latency peaked at +63.4\% (172.01\,ms/tok) and single-solid success collapsed to \textbf{0.0\%}. While exact clipping ceilings may vary across Ollama versions or serving backends, this result demonstrates that unbounded system-prompt accumulation silently degrades local SLM guardrail adherence.
 \end{enumerate}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{../results/fig1_collapse_curve.png}
-\caption{Guardrail Collapse Curve (Experiment~B): context clipping at $p_{\text{tok}} = 4,098$ (50\% of 8,192) silently evicts system guardrails while inflating decode latency by up to +63.4\%.}
+\includegraphics[width=0.96\linewidth]{../results/fig1_collapse_curve.png}
+\caption{Guardrail Collapse Curve (Experiment~B, Windows~11 / Ollama~v0.40.16, $\texttt{num\_ctx}=8192$): observed \texttt{prompt\_eval\_count} clipping at $p_{\text{tok}} = 4,098$ silently evicts system guardrails while inflating decode latency by up to +63.4\%.}
 \label{fig:collapse}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.88\linewidth]{../results/fig2_architecture_breakthrough.png}
+\includegraphics[width=0.86\linewidth]{../results/fig2_architecture_breakthrough.png}
 \caption{Architecture Breakthrough (Experiment~C vs.\ A/B): Skeleton + 430\,B EN JSON slot-filling lifts local 3B True Physical Pass from 0\% to 80\% at 95.3\,ms/tok.}
 \label{fig:breakthrough}
 \end{figure}
 
-\section{Failure Mode Analysis and Mitigation}
+\section{Failure Mode Analysis, Mitigation, and Limitations}
 The two remaining failures in Experiment~C (\texttt{T03} and \texttt{T09}) were both caught by Tier~4 and illuminate two mathematically distinct failure classes:
 
 \subsection{T03: 1000$\times$ Unit-Conversion Anchoring in 3B Models}
-In \texttt{T03} (torsion shaft, $T = 250\,\text{N}\cdot\text{m}$), the closed-form von-Mises stress is
+In \texttt{T03} (circular torsion shaft with $L = 300.0\,\text{mm}$, $d = 24.0\,\text{mm}$, and applied torque $T = 250\,\text{N}\cdot\text{m} = 2.5\times 10^5\,\text{N}\cdot\text{mm}$), the closed-form von-Mises stress is
 \begin{equation}
-  \sigma_{\text{vm}} = \sqrt{3}\,\tau_{\max} = \sqrt{3}\,\frac{16 T}{\pi d^3} = 159.53\,\text{MPa}.
+  \sigma_{\text{vm}} = \sqrt{3}\,\tau_{\max} = \sqrt{3}\,\frac{16 T}{\pi d^3} = \sqrt{3}\,\frac{16 \times 2.5\times 10^5}{\pi (24.0)^3} = 159.53\,\text{MPa}.
 \end{equation}
 Despite explicit prompt instructions ($1\,\text{N}\cdot\text{m} = 1000\,\text{N}\cdot\text{mm}$) and 1-line Tier~4 feedback across Turns~2--3 (\texttt{ratio=1000.18x -> check N*m->N*mm}), \texttt{qwen2.5-coder:3b} persistently emitted \texttt{"T\_Nmm": 250}, producing $\sigma_{\text{FEA}} = 0.1595\,\text{MPa}$ (99.9\% error). Because Baseline only checked exit code~0 and numeric presence, it falsely reported \texttt{PASS}.
-\paragraph{Mitigation:} Replace LLM mental arithmetic with a \textbf{Deterministic Unit-Aware Slot Schema}: require the LLM to output structured \texttt{\{"value": 250, "unit": "N*m"\}} pairs and perform exact dimensional conversion in Python (e.g., \texttt{pint} or a lookup table) prior to MAPDL generation, eliminating unit-anchoring errors deterministically.
+\paragraph{Mitigation:} Replace LLM mental arithmetic with a \textbf{Deterministic Unit-Aware Slot Schema}: require the LLM to output structured \texttt{\{"value": 250, "unit": "N*m"\}} pairs and perform exact dimensional conversion in Python (e.g., \texttt{pint}) prior to MAPDL generation.
 
 \subsection{T09: Mesh Discretization Under-Resolution of Stress Concentrations ($K_t$)}
-In \texttt{T09} (plate with central hole, $d/W=0.1$), Peterson's finite-width stress concentration factor gives $K_t = 2.722$ and $\sigma_{\max} = K_t \frac{F}{(W-d)t} = 151.23\,\text{MPa}$. Here the 3B model extracted \emph{every parameter accurately}, yet the uniform mesh (\texttt{ESIZE,2.5}) around the $r=5$\,mm hole boundary yielded $\sigma_{\text{FEA}} = 142.88\,\text{MPa}$ (5.52\% error, exceeding the 5.0\% gate by 0.52\%). Because \texttt{ESIZE} was fixed inside the skeleton rather than exposed as an adaptive slot, Turns~2--3 reproduced the identical 142.88\,MPa mesh.
+In \texttt{T09} (plate with central hole, $L=200$\,mm, $W=100$\,mm, $t=5$\,mm, $d_{\text{hole}}=10$\,mm, $d_{\text{hole}}/W=0.1$), Peterson's finite-width stress concentration factor gives $K_t = 2.722$ and $\sigma_{\max} = K_t \frac{F}{(W-d_{\text{hole}})t} = 151.23\,\text{MPa}$. Here the 3B model extracted \emph{every parameter accurately}, yet the uniform mesh (\texttt{ESIZE,2.5}) around the $r=5$\,mm hole boundary yielded $\sigma_{\text{FEA}} = 142.88\,\text{MPa}$ (5.52\% error, exceeding the 5.0\% gate by 0.52\%). Because \texttt{ESIZE} was fixed inside the skeleton rather than exposed as an adaptive slot, Turns~2--3 reproduced the identical 142.88\,MPa mesh.
 \paragraph{Mitigation:} Couple Tier~4 stress-gradient diagnostics with \textbf{Adaptive $h$-Refinement} (\texttt{LESIZE} local refinement along the hole arc to $r/10 \approx 0.5$\,mm) triggered automatically whenever $|\epsilon| \in (5\%, 15\%)$ with verified geometry and units.
 
+\subsection{Limitations and Generalization}
+\paragraph{Experimental Scope.}
+Our empirical conclusions are scoped to a single quantized 3B model (\texttt{qwen2.5-coder:3b}) evaluated on 10 canonical linear-elastic and thermal solid mechanics benchmarks under Windows~11 / Ollama~v0.40.16. Extending the evaluation to 7B--32B SLMs, alternative inference engines (e.g., vLLM, llama.cpp), and nonlinear contact or plasticity tasks remains important future work.
+\paragraph{Generalizing Tier~4 Beyond Closed-Form Oracles.}
+Real industrial 3D assemblies and nonlinear simulations rarely admit closed-form analytical solutions. In such regimes, the 4-Tier Gate architecture remains directly applicable by substituting Tier~4's closed-form oracle with physics-based numerical invariants: (1)~\textbf{Grid Convergence Index (GCI)} via Richardson extrapolation across successively refined meshes ($\text{GCI}_{\text{fine}} \le 5\%$), (2)~\textbf{Reference Fine-Mesh Surrogate Verification} for parametric design sweeps, and (3)~\textbf{Global Conservation Checks} verifying static force/moment equilibrium ($\|\sum \mathbf{F}\| \le \epsilon_F$, $\|\sum \mathbf{M}\| \le \epsilon_M$) and positive strain energy ($U > 0$).
+
 \section{Conclusion}
-We demonstrated empirically that proxy-metric evaluation masks severe physical errors in LLM-driven CAE (100\% FPR on our diagnostic cohort and 20\% Organic SFR in live 3B execution), and that naive guardrail accumulation triggers Silent Guardrail Eviction at Ollama's 4,098-token ceiling. By combining verified CAD/MAPDL skeletons, an ultra-compact 430\,B English JSON schema, and a 4-Tier Physical Invariant Gate, even a CPU-only 3B model achieves 80\% true physical accuracy with 0\% silent failures.
+On our 10-task canonical solid mechanics benchmark with local \texttt{qwen2.5-coder:3b} and headless ANSYS~2026~R1 MAPDL, proxy-metric evaluation masked severe physical errors (\textbf{100.0\% Diagnostic FPR} on our flawed cohort and \textbf{20.0\% Organic SFR} in live execution), while naive guardrail accumulation under our local Windows~11 / Ollama~v0.40.16 setup triggered Silent Guardrail Eviction at $p_{\text{tok}} = 4,098$. By combining deterministic CAD/MAPDL skeletons, an ultra-compact 430\,B English JSON schema, and a 4-Tier Physical Invariant Gate, a CPU-only 3B model achieved \textbf{80.0\% True Physical Pass} with \textbf{0.0\% Organic SFR} at \textbf{95.34\,ms/tok}.
 
 \bibliographystyle{plain}
 \bibliography{../results/references}
