@@ -10,7 +10,7 @@ authors:
 version: 1.0.0
 date-released: "2026-12-06"
 license: MIT
-repository-code: "https://github.com/khg7295-dev/benchmark-silent-failure"
+repository-code: "https://github.com/khg7295-dev/ansys-slm-verifier"
 keywords:
   - finite-element-analysis
   - ansys-mapdl
@@ -28,4 +28,4 @@ preferred-citation:
   title: "Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling for Local 3B CAE/FEA Agents"
   year: 2026
   month: 12
-  url: "https://github.com/khg7295-dev/benchmark-silent-failure"
+  url: "https://github.com/khg7295-dev/ansys-slm-verifier"
