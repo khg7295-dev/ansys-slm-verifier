@@ -4,9 +4,11 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\sloppy
 
 \title{\textbf{Beyond Exit Code 0: Quantifying Silent Failures, Guardrail Context Eviction, and Skeleton Slot-Filling on a 10-Task Solid Mechanics Benchmark with Local \texttt{qwen2.5-coder:3b}}}
 
@@ -28,7 +30,7 @@ Autonomous LLM agents for Computer-Aided Engineering (CAE) and Finite Element An
 \section{Introduction}
 Large Language Model (LLM) agents are increasingly applied to mechanical design and Finite Element Analysis (FEA) automation~\cite{tian2024_1,jadhav2024_8,hamdi2026_5}. However, real-world industrial engineering workflows face two severe deployment constraints: (i)~strict intellectual property and cost boundaries that motivate \emph{local-first} Small Language Models (SLMs, $\le 3$B parameters on CPU-only laptops), and (ii)~zero tolerance for \emph{silent failures}, where a simulation terminates cleanly yet yields physically invalid stresses or displacements.
 
-Recent audits highlight that ``done is not correct'' in agentic CAD and tool-use pipelines~\cite{rodrigues2026_13,liu2026_14,zhang2026_15}. In a forensic audit of an actual ANSYS~2026~R1 crank-arm static structural run (\texttt{ansys-v261-static-structural}), both SpaceClaim (\texttt{sc\_run.log}) and Workbench (\texttt{wb\_run.log}) reported \texttt{SUCCESS} with exit code~0. Yet direct Open CASCADE (OCCT) inspection of \texttt{crank\_model.step} revealed four simultaneous physical violations: (1)~Boolean unite was skipped ($\texttt{Bodies} = 2$ instead of~1, T2), (2)~the main shaft extruded in the $-X$ direction yielding $X \in [-125, 163]$\,mm (\texttt{BBox.X = 288.0\,mm} vs.\ specified 165.0\,mm, +74.5\% error, T3), (3)~the load point shifted from $x=160$\,mm to $x=163$\,mm while \texttt{theory\_check.py} still assumed $160$\,mm (oracle mismatch, T4), and (4)~\texttt{Update()} and \texttt{EvaluateAllResults()} were omitted, leaving zero \texttt{file.rst} solver results on disk (T1/T4).
+Recent audits highlight that ``done is not correct'' in agentic CAD and tool-use pipelines~\cite{rodrigues2026_13,liu2026_14,zhang2026_15}. In a forensic audit of an actual ANSYS~2026~R1 crank-arm static structural run (\path{ansys-v261-static-structural}), both SpaceClaim (\path{sc_run.log}) and Workbench (\path{wb_run.log}) reported \texttt{SUCCESS} with exit code~0. Yet direct Open CASCADE (OCCT) inspection of \texttt{crank\_model.step} revealed four simultaneous physical violations: (1)~Boolean unite was skipped ($\texttt{Bodies} = 2$ instead of~1, T2), (2)~the main shaft extruded in the $-X$ direction yielding $X \in [-125, 163]$\,mm (\texttt{BBox.X = 288.0\,mm} vs.\ specified 165.0\,mm, +74.5\% error, T3), (3)~the load point shifted from $x=160$\,mm to $x=163$\,mm while \texttt{theory\_check.py} still assumed $160$\,mm (oracle mismatch, T4), and (4)~\texttt{Update()} and \texttt{EvaluateAllResults()} were omitted, leaving zero \texttt{file.rst} solver results on disk (T1/T4).
 
 In this work, scoped to a 10-task canonical solid mechanics benchmark ($N=10$) on local \texttt{qwen2.5-coder:3b}, we make four empirical and architectural contributions:
 \begin{enumerate}[leftmargin=*]
@@ -84,8 +86,9 @@ Table~\ref{tab:main} summarizes Experiments~A, B, and~C (aligned by architecture
 \caption{Quantitative comparison across Experiments A, B, and C on local \texttt{qwen2.5-coder:3b} + ANSYS~2026~R1 MAPDL ($N=10$ canonical tasks). Organic SFR denotes Organic Silent False-success Rate.}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
 \textbf{Architecture / Experiment} & \textbf{Prompt (tok)} & \textbf{Bodies==1} & \textbf{MAPDL .rst} & \textbf{True Pass ($\le 5\%$)} & \textbf{Organic SFR} & \textbf{Latency} \\
 \midrule
@@ -97,7 +100,8 @@ Exp C: Baseline Proxy (Pass@1) & 332 (4.05\%) & 100\% & 100\% & 8/10 (80.0\%) & 
 Exp C: 4-Tier Gate (Pass@1, Ours) & 332 (4.05\%) & 100\% & 100\% & 8/10 (80.0\%) & \textbf{0/10 (0.0\%)} & 95.3\,ms/tok \\
 \textbf{Exp C: 4-Tier Gate (Pass@3, Ours)} & \textbf{332 (4.05\%)} & \textbf{100\%} & \textbf{100\%} & \textbf{8/10 (80.0\%)} & \textbf{0/10 (0.0\%)} & \textbf{95.3\,ms/tok} \\
 \bottomrule
-\end{tabular*}
+\end{tabular}%
+}
 \end{table*}
 
 \begin{table*}[t]
@@ -174,7 +178,7 @@ Our empirical conclusions are scoped to a single quantized 3B model (\texttt{qwe
 Real industrial 3D assemblies and nonlinear simulations rarely admit closed-form analytical solutions. In such regimes, the 4-Tier Gate architecture remains directly applicable by substituting Tier~4's closed-form oracle with physics-based numerical invariants: (1)~\textbf{Grid Convergence Index (GCI)} via Richardson extrapolation across successively refined meshes ($\text{GCI}_{\text{fine}} \le 5\%$), (2)~\textbf{Reference Fine-Mesh Surrogate Verification} for parametric design sweeps, and (3)~\textbf{Global Conservation Checks} verifying static force/moment equilibrium ($\|\sum \mathbf{F}\| \le \epsilon_F$, $\|\sum \mathbf{M}\| \le \epsilon_M$) and positive strain energy ($U > 0$).
 
 \subsection{Data and Code Availability}
-All benchmark specifications, verification scripts, automated unit tests, and raw execution logs are publicly archived under the paths \texttt{specs/tasks\_10.json}, \texttt{tests/test\_pipeline.py}, \texttt{results/report.json}, \texttt{results/organic\_benchmark.json}, \texttt{results/collapse\_curve.csv}, and \texttt{results/closed\_loop\_benchmark.json}. Per-attempt JSON logs record \texttt{task\_id}, \texttt{prompt\_eval\_count}, \texttt{eval\_count}/\texttt{ms\_per\_tok}, \texttt{solids\_count}, \texttt{bbox\_mm}, \texttt{fea\_stress\_MPa}, \texttt{oracle\_stress\_MPa}, \texttt{stress\_err\_pct}, \texttt{tiers}, and \texttt{proposed\_pass} for direct third-party auditing:
+All benchmark specifications, verification scripts, automated unit tests, and raw execution logs are publicly archived under the paths \path{specs/tasks_10.json}, \path{tests/test_pipeline.py}, \path{results/report.json}, \path{results/organic_benchmark.json}, \path{results/collapse_curve.csv}, and \path{results/closed_loop_benchmark.json}. Per-attempt JSON logs record \path{task_id}, \path{prompt_eval_count}, \path{eval_count}/\path{ms_per_tok}, \path{solids_count}, \path{bbox_mm}, \path{fea_stress_MPa}, \path{oracle_stress_MPa}, \path{stress_err_pct}, \path{tiers}, and \path{proposed_pass} for direct third-party auditing:
 \begin{itemize}[leftmargin=*]
   \item \textbf{GitHub Repository (Live Code, CI, \& Unit Tests):} \url{https://github.com/khg7295-dev/ansys-slm-verifier}
   \item \textbf{Zenodo Code \& Benchmark Archive (v1.0.0):} \url{https://doi.org/10.5281/zenodo.24886015}
